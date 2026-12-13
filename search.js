@@ -36,30 +36,83 @@ function showAnswer(card, row) {
   card.append(answer);
 }
 
+function openVariant(rows, trigger) {
+  const offset = window.scrollY;
+  const panel = element('section', '', 'variant');
+  panel.id = 'selected-variant';
+  const back = element('button', '← К результатам');
+  back.type = 'button';
+  const heading = element('h2', 'Вариант ' + rows[0].v);
+  heading.tabIndex = -1;
+  panel.append(back, heading);
+  for (const row of rows) {
+    const task = element('article', '', 'task');
+    task.append(element('h3', row.n + '. ' + row.q));
+    showAnswer(task, row);
+    panel.append(task);
+  }
+  results.hidden = true;
+  results.after(panel);
+  heading.focus({preventScroll: true});
+  panel.scrollIntoView();
+  back.addEventListener('click', () => {
+    panel.remove();
+    results.hidden = false;
+    trigger.focus({preventScroll: true});
+    window.scrollTo(0, offset);
+  });
+}
+
 function render() {
   if (!questions) return;
-  const query = normalize(input.value);
-  const hits = query ? questions.filter(row => row.keys.some(key => key.includes(query))) : [];
+  document.querySelector('#selected-variant')?.remove();
+  results.hidden = false;
   results.replaceChildren();
+  const query = normalize(input.value);
+  document.querySelector('#frequent').hidden = Boolean(query);
+  const hits = new Set(query ? questions.filter(row => row.keys.some(key => key.includes(query))) : []);
+  const variants = new Set(Array.from(hits, row => row.v).filter(Boolean));
+  const extras = Array.from(hits).filter(row => !row.v);
   statusLine.textContent = !query ? '25 вариантов · 125 вопросов и 2 дополнительных'
-    : hits.length ? 'Найдено вопросов: ' + hits.length
+    : hits.size ? 'Вариантов: ' + variants.size + ' · Совпадений: ' + hits.size
     : 'Совпадений нет. Попробуйте более короткий фрагмент вопроса.';
-  for (const row of hits) {
-    const card = document.createElement('details');
-    const summary = document.createElement('summary');
-    const variant = row.v ? 'Вариант ' + row.v : 'Вне вариантов';
-    summary.append(element('span', variant + ' · Вопрос ' + row.n, 'meta'),
-      element('span', row.q, 'question'));
-    card.append(summary);
-    card.addEventListener('toggle', () => { if (card.open) showAnswer(card, row); });
-    if (hits.length === 1) {
-      card.open = true;
-      showAnswer(card, row);
+
+  for (const variant of variants) {
+    const rows = questions.filter(row => row.v === variant);
+    const card = element('section', '', 'variant');
+    card.append(element('h2', 'Вариант ' + variant));
+    const list = document.createElement('ol');
+    for (const row of rows) {
+      const item = document.createElement('li');
+      if (hits.has(row)) {
+        item.className = 'match';
+        item.append(element('small', 'Совпадение'));
+      }
+      item.append(document.createTextNode(row.q));
+      list.append(item);
     }
+    const open = element('button', 'Все ответы варианта ' + variant);
+    open.type = 'button';
+    open.addEventListener('click', () => openVariant(rows, open));
+    card.append(list, open);
+    results.append(card);
+  }
+  for (const row of extras) {
+    const card = document.createElement('details');
+    card.append(element('summary', 'Вне вариантов · ' + row.q));
+    card.addEventListener('toggle', () => { if (card.open) showAnswer(card, row); });
+    card.open = hits.size === 1;
     results.append(card);
   }
 }
 
+for (const shortcut of document.querySelectorAll('#frequent button')) {
+  shortcut.addEventListener('click', () => {
+    input.value = shortcut.dataset.query;
+    input.focus();
+    render();
+  });
+}
 input.addEventListener('input', render);
 fetch('answers.json').then(response => {
   if (!response.ok) throw new Error('answer index');
