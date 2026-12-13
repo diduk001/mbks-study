@@ -1,0 +1,23 @@
+:root { color-scheme: light; background: #f7f6f1; color: #182f2c; font: 17px/1.5 system-ui, sans-serif; }
+* { box-sizing: border-box; }
+body { margin: 0; }
+main { width: min(100%, 46rem); margin: auto; padding: clamp(24px, 6vw, 64px) 16px 48px; }
+.subject, .status, .meta { color: #47615b; }
+.subject { font-weight: 650; margin: 0; }
+h1 { margin: .35em 0; font-size: clamp(2rem, 7vw, 3rem); line-height: 1.1; }
+h2 { font-size: 1.25rem; }
+label, .meta { display: block; font-weight: 650; }
+input, details, nav a { border: 1px solid #bccec7; border-radius: .65rem; background: #fff; }
+input { font: inherit; color: inherit; padding: .8rem; width: 100%; margin-top: .35rem; }
+:focus-visible { outline: 3px solid #14715e; outline-offset: 2px; }
+.status, .meta { font-size: .88rem; }
+details { margin: .6rem 0; overflow-wrap: anywhere; }
+summary { cursor: pointer; padding: .85rem 1rem; font-weight: 600; }
+.meta { display: inline; }
+.question { display: block; margin-top: .25rem; }
+.answer { border-top: 1px solid #dce5df; padding: .85rem 1rem; }
+.answer p { margin: 0 0 .7em; }
+.answer p:last-child { margin-bottom: 0; }
+.answer img { display: block; max-width: 100%; height: auto; margin: .65rem auto; }
+nav { margin-top: 2rem; }
+nav a { display: block; color: #115e59; margin: .5rem 0; padding: .75rem 1rem; }
