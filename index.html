@@ -12,11 +12,15 @@
     <header>
       <p class="subject">МБКС · Подготовка к контрольной</p>
       <h1>Поиск по ответнику</h1>
-      <p>Введите вопрос или фрагмент формулировки из любого из двух ответников.</p>
+      <p>Введите часть вопроса. Сверьте соседние задания и откройте все ответы своего варианта.</p>
     </header>
     <section aria-label="Поиск по вариантам">
       <label for="query">Текст вопроса</label>
       <input id="query" type="search" placeholder="Например, что такое модель безопасности" autocomplete="off" spellcheck="false">
+      <div id="frequent" aria-label="Частые задания">
+        <button type="button" data-query="Какое распространение прав доступа">Распространение прав · 16</button>
+        <button type="button" data-query="Какие мнимые информационные потоки">Мнимые потоки · 12</button>
+      </div>
       <p class="status" id="status" role="status">Загружаем вопросы…</p>
       <div id="results"></div>
       <noscript>Для поиска включите JavaScript в браузере.</noscript>
